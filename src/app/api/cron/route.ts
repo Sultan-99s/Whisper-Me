@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { sendReminder } from "@/lib/booking";
+import { cleanupChat } from "@/lib/chat";
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
 import { getSettings } from "@/lib/settings";
@@ -53,6 +54,7 @@ export async function GET(request: Request) {
   });
   // Raw SQL, like the code that writes these counters, so both compare times the same way.
   const counters = await prisma.$executeRaw`DELETE FROM "RateLimit" WHERE "resetAt" < ${new Date(now.getTime() - DAY_MS)}`;
+  const chat = await cleanupChat(now); // peer chat: abandoned chats, expired reports and blocks
 
   return Response.json({
     ok: true,
@@ -60,5 +62,6 @@ export async function GET(request: Request) {
     remindersSent: reminders,
     removedUnverifiedUrgent: unverified.count,
     removedCounters: counters,
+    chat,
   });
 }

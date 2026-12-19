@@ -44,6 +44,16 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <p className="mt-4 text-slate-600">{c.joinTips}</p>
       </section>
 
+      <section className="card mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-xl font-semibold text-calm-900">{t.chatHomeTitle}</h2>
+          <p className="mt-2 max-w-xl text-slate-600">{t.chatHomeText}</p>
+        </div>
+        <Link href={`/${lang}/chat`} className="btn-secondary shrink-0">
+          {t.chatHomeCta}
+        </Link>
+      </section>
+
       <div className="mb-14 grid gap-6 sm:grid-cols-2">
         <section className="card">
           <h2 className="text-xl font-semibold text-calm-900">{t.privacyTitle}</h2>

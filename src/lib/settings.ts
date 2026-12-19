@@ -55,3 +55,36 @@ export async function getContent(lang: Lang): Promise<Content> {
 export async function saveContent(value: StoredContent) {
   await prisma.setting.upsert({ where: { key: "content" }, create: { key: "content", value }, update: { value } });
 }
+
+// ---------------------------------------------------------------- peer chat (separate from booking)
+
+export type ChatSettings = {
+  enabled: boolean;
+  limitHours: boolean; // only open between openFrom and openTo (Bangladesh time)
+  openFrom: string; // "18:00"
+  openTo: string; // "23:00"; earlier than openFrom means open past midnight
+  autoBlockReports: number; // reports from different people within 24 hours that block someone
+  autoBlockHours: number;
+  reportKeepDays: number;
+  blockedWords: string[]; // added to the built-in list
+};
+
+export const DEFAULT_CHAT_SETTINGS: ChatSettings = {
+  enabled: false, // the admin turns chat on once ready to watch it
+  limitHours: false,
+  openFrom: "18:00",
+  openTo: "23:00",
+  autoBlockReports: 3,
+  autoBlockHours: 24,
+  reportKeepDays: 7,
+  blockedWords: [],
+};
+
+export async function getChatSettings(): Promise<ChatSettings> {
+  const row = await prisma.setting.findUnique({ where: { key: "chat" } });
+  return { ...DEFAULT_CHAT_SETTINGS, ...((row?.value as Partial<ChatSettings>) ?? {}) };
+}
+
+export async function saveChatSettings(value: ChatSettings) {
+  await prisma.setting.upsert({ where: { key: "chat" }, create: { key: "chat", value }, update: { value } });
+}

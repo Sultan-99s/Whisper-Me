@@ -13,7 +13,10 @@ export const instant = false;
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   await connection(); // always render at request time
   await requireAdmin();
-  const urgentCount = await prisma.urgentRequest.count({ where: { status: "NEW" } });
+  const [urgentCount, chatReportCount] = await Promise.all([
+    prisma.urgentRequest.count({ where: { status: "NEW" } }),
+    prisma.chatReport.count({ where: { status: "NEW" } }),
+  ]);
 
   return (
     <div className="mx-auto flex min-h-screen max-w-7xl flex-col gap-6 p-4 md:flex-row md:p-6">
@@ -25,7 +28,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             </Link>
             <ThemeToggle label="Light or dark theme" />
           </div>
-          <AdminNav urgentCount={urgentCount} />
+          <AdminNav urgentCount={urgentCount} chatReportCount={chatReportCount} />
           <div className="flex items-center gap-2 border-t border-slate-200 pt-3 md:block">
             <Link href="/bn" className="block px-3 py-1 text-sm text-slate-500 hover:text-calm-700" target="_blank">
               View website ↗

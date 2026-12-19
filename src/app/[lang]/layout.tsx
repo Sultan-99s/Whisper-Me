@@ -41,6 +41,9 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
               <Link href={`/${lang}/urgent`} className="hidden rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-calm-50 sm:inline">
                 {t.navUrgent}
               </Link>
+              <Link href={`/${lang}/chat`} className="hidden rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-calm-50 sm:inline">
+                {t.navChat}
+              </Link>
               <ThemeToggle label={t.toggleTheme} />
               <LangSwitch lang={lang} label={t.switchLang} />
             </nav>

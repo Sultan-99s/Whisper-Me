@@ -100,3 +100,85 @@ model Setting {
   value     Json
   updatedAt DateTime @updatedAt
 }
+
+// ---------------------------------------------------------------- peer chat
+// Anonymous one-to-one chat between strangers. Separate from scheduling.
+// Visitors are known only by a random browser id (cookie) and a one-way hash of
+// their IP; neither is linked to appointments. A room and its messages are deleted
+// as soon as either person leaves. Only a reported conversation is kept, for review.
+
+enum ChatState {
+  WAITING // looking for a partner
+  CHATTING
+  IDLE // on the chat page, not chatting
+}
+
+// Who is on the chat page right now (heartbeat every few seconds).
+model ChatPresence {
+  clientId     String    @id
+  ipHash       String
+  state        ChatState @default(IDLE)
+  roomId       String?
+  lastPartner  String? // avoid matching the same two people straight after a skip
+  waitingSince DateTime?
+  lastSeen     DateTime  @default(now())
+
+  @@index([state, lastSeen])
+}
+
+model ChatRoom {
+  id        String        @id @default(cuid())
+  a         String // clientId
+  b         String // clientId
+  createdAt DateTime      @default(now())
+  messages  ChatMessage[]
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  roomId    String
+  room      ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender    String // clientId
+  body      String
+  crisis    Boolean  @default(false) // matched a self-harm phrase: both people see help numbers
+  createdAt DateTime @default(now())
+
+  @@index([roomId, id])
+}
+
+enum ChatReportStatus {
+  NEW
+  REVIEWED // looked at, no action
+  ACTIONED // the reported person was blocked
+}
+
+// A reported conversation, kept for review and deleted after 7 days.
+model ChatReport {
+  id         String           @id @default(cuid())
+  reason     String
+  note       String? // optional words from the reporter
+  reporterId String
+  reportedId String
+  reportedIp String
+  transcript Json // [{ from: "reporter" | "reported", body, at }]
+  status     ChatReportStatus @default(NEW)
+  createdAt  DateTime         @default(now())
+  expiresAt  DateTime
+
+  @@index([status, createdAt])
+  @@index([reportedId, createdAt])
+}
+
+model ChatBlock {
+  id        String   @id @default(cuid())
+  clientId  String?
+  ipHash    String?
+  reason    String
+  auto      Boolean  @default(false) // set by repeated reports, not by the admin
+  reportId  String?
+  until     DateTime
+  createdAt DateTime @default(now())
+
+  @@index([clientId, until])
+  @@index([ipHash, until])
+}
