@@ -1,0 +1,102 @@
+// Whisper-Me database schema.
+// Privacy rule: store only what the service needs. No names, ages, genders or accounts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled connection (Supabase port 6543, ?pgbouncer=true)
+  directUrl = env("DIRECT_URL") // direct connection (port 5432), used for migrations
+}
+
+// A time the counselor has opened for booking.
+model Slot {
+  id           String        @id @default(cuid())
+  startsAt     DateTime      @unique
+  durationMin  Int
+  enabled      Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  appointments Appointment[]
+
+  @@index([startsAt, enabled])
+}
+
+enum AppointmentStatus {
+  PENDING // slot held while the visitor enters the email code
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  MISSED
+  EXPIRED // the hold ran out before the code was entered
+}
+
+model Appointment {
+  id                 String            @id @default(cuid())
+  email              String
+  // Date and time are copied from the slot so history survives slot changes.
+  startsAt           DateTime
+  durationMin        Int
+  slotId             String?
+  slot               Slot?             @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  status             AppointmentStatus @default(PENDING)
+  verified           Boolean           @default(false)
+  verifiedAt         DateTime?
+  holdExpiresAt      DateTime?
+  codeHash           String?
+  codeAttempts       Int               @default(0)
+  codeSends          Int               @default(0)
+  codeSentAt         DateTime?
+  meetingLink        String?
+  lang               String            @default("bn")
+  confirmationSentAt DateTime?
+  reminderSentAt     DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  // A partial unique index in the migration SQL guarantees that a slot can have
+  // only one PENDING or CONFIRMED appointment at a time.
+  @@index([email])
+  @@index([startsAt])
+  @@index([status])
+}
+
+enum UrgentStatus {
+  UNVERIFIED // email code not entered yet; hidden from the admin and cleaned up
+  NEW
+  APPROVED
+  REPLIED
+}
+
+model UrgentRequest {
+  id           String       @id @default(cuid())
+  email        String
+  reason       String
+  status       UrgentStatus @default(UNVERIFIED)
+  codeHash     String?
+  codeExpiresAt DateTime?
+  codeAttempts Int          @default(0)
+  codeSends    Int          @default(0)
+  codeSentAt   DateTime?
+  lang         String       @default("bn")
+  verifiedAt   DateTime?
+  repliedAt    DateTime?
+  createdAt    DateTime     @default(now())
+
+  @@index([status, createdAt])
+}
+
+// Fixed-window counters for public forms (no captcha).
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
+
+// Admin-editable settings and website text.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

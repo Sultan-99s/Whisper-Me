@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* Calm palette: soft teal for actions, warm sand background, rose only for emergencies. */
+@theme {
+  --color-calm-50: #f0fdfa;
+  --color-calm-100: #ccfbf1;
+  --color-calm-200: #99f6e4;
+  --color-calm-500: #14b8a6;
+  --color-calm-600: #0d9488;
+  --color-calm-700: #0f766e;
+  --color-calm-800: #115e59;
+  --color-calm-900: #134e4a;
+  --color-sand-50: #fbfaf7;
+  --color-sand-100: #f4f1ea;
+  --font-sans: var(--font-inter), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-sand-50 text-slate-800 antialiased;
+}
+
+:lang(bn) body {
+  line-height: 1.7;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-calm-600 disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-calm-700 text-white hover:bg-calm-800;
+}
+@utility btn-secondary {
+  @apply btn bg-white text-calm-800 ring-1 ring-calm-200 hover:bg-calm-50;
+}
+@utility input {
+  @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 placeholder-slate-400 focus:border-calm-600 focus:ring-2 focus:ring-calm-600/30 focus:outline-none;
+}
+@utility card {
+  @apply rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70;
+}
