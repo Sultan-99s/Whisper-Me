@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import { fetchSlotsAction, holdSlotAction, resendCodeAction, verifyCodeAction } from "@/app/[lang]/actions";
 import CodeEntry from "@/components/CodeEntry";
-import { ui, type ErrorCode, type Lang } from "@/lib/i18n";
-import { dhakaParts, formatDate, formatTime } from "@/lib/time";
+import CalendarGrid, { dayCellClass, monthNavClass } from "@/components/CalendarGrid";
+import { fill, ui, type ErrorCode, type Lang } from "@/lib/i18n";
+import { addMonths, dhakaParts, dhakaToUtc, formatDate, formatNumber, formatTime, monthOf, todayInDhaka } from "@/lib/time";
 
 type Slot = { id: string; startsAt: string; durationMin: number };
 type Step = "time" | "email" | "code" | "done";
@@ -40,6 +41,10 @@ export default function BookingFlow(props: {
   }, [slots]);
   const days = [...byDay.keys()];
   const activeDay = day && byDay.has(day) ? day : days[0];
+  const today = todayInDhaka();
+  const firstMonth = monthOf(today);
+  const lastMonth = days.length ? monthOf(days[days.length - 1]) : firstMonth;
+  const [month, setMonth] = useState(() => (days[0] ? monthOf(days[0]) : firstMonth));
 
   // The hold is gone (expired, taken, too many tries): reload free times and start over.
   const restart = useCallback(
@@ -99,26 +104,53 @@ export default function BookingFlow(props: {
             </p>
           ) : (
             <>
-              <h2 className="mb-3 font-semibold text-calm-900">{t.chooseDate}</h2>
-              <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
-                {days.map((d) => {
-                  const date = new Date(byDay.get(d)![0].startsAt);
+              <h2 className="mb-1 font-semibold text-calm-900">{t.chooseDate}</h2>
+              <p className="mb-4 text-sm text-slate-500">{t.calendarHint}</p>
+              <CalendarGrid
+                month={month}
+                lang={lang}
+                prev={
+                  <button type="button" className={monthNavClass} aria-label={t.prevMonth} disabled={month <= firstMonth} onClick={() => setMonth(addMonths(month, -1))}>
+                    ‹
+                  </button>
+                }
+                next={
+                  <button type="button" className={monthNavClass} aria-label={t.nextMonth} disabled={month >= lastMonth} onClick={() => setMonth(addMonths(month, 1))}>
+                    ›
+                  </button>
+                }
+                renderDay={(d, num) => {
+                  const free = byDay.get(d)?.length ?? 0;
+                  const state = d < today ? "past" : d === activeDay ? "selected" : free ? "available" : "unavailable";
+                  const label = formatDate(dhakaToUtc(d, "12:00"), lang);
                   return (
                     <button
-                      key={d}
                       type="button"
-                      onClick={() => setDay(d)}
-                      aria-pressed={d === activeDay}
-                      className={`shrink-0 rounded-xl px-4 py-2.5 text-sm ring-1 transition-colors ${
-                        d === activeDay ? "bg-calm-700 text-white ring-calm-700" : "bg-white text-slate-700 ring-slate-200 hover:bg-calm-50"
-                      }`}
+                      disabled={state === "past" || state === "unavailable"}
+                      aria-pressed={state === "selected"}
+                      aria-label={free ? `${label}, ${fill(t.freeCount, { n: formatNumber(free, lang) })}` : label}
+                      onClick={() => {
+                        setDay(d);
+                        setMonth(monthOf(d));
+                      }}
+                      className={`${dayCellClass(state, d === today)} disabled:cursor-not-allowed`}
                     >
-                      {formatDate(date, lang, false)}
+                      <span>{num}</span>
+                      {free > 0 && state !== "past" && (
+                        <span className={`mt-0.5 hidden text-[10px] leading-none sm:block ${state === "selected" ? "text-calm-100" : "text-calm-700"}`}>
+                          {fill(t.freeCount, { n: formatNumber(free, lang) })}
+                        </span>
+                      )}
+                      {free > 0 && state !== "past" && (
+                        <span className={`mt-1 h-1 w-1 rounded-full sm:hidden ${state === "selected" ? "bg-white" : "bg-calm-600"}`} aria-hidden />
+                      )}
                     </button>
                   );
-                })}
-              </div>
-              <h2 className="mb-3 mt-5 font-semibold text-calm-900">{t.chooseTime}</h2>
+                }}
+              />
+              <h2 className="mb-3 mt-6 font-semibold text-calm-900">
+                {fill(t.timesOn, { date: formatDate(dhakaToUtc(activeDay, "12:00"), lang) })}
+              </h2>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {byDay.get(activeDay)!.map((s) => (
                   <button
