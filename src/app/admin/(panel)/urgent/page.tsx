@@ -36,7 +36,7 @@ export default async function UrgentPage({ searchParams }: PageProps<"/admin/urg
     <div className="max-w-4xl">
       <PageTitle>Urgent requests</PageTitle>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex rounded-lg bg-white p-1 ring-1 ring-slate-200">
+        <div className="flex rounded-lg bg-surface p-1 ring-1 ring-slate-200">
           {TABS.map((t) => (
             <Link key={t.key} href={`/admin/urgent?tab=${t.key}`} className={`rounded-md px-3 py-1.5 text-sm ${t.key === tab.key ? "bg-calm-700 text-white" : "text-slate-600"}`}>
               {t.label} <span className="opacity-70">({count(t.statuses)})</span>

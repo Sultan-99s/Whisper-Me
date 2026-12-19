@@ -24,7 +24,7 @@ export default async function AppointmentsPage({ searchParams }: PageProps<"/adm
       <PageTitle
         actions={
           <div className="flex gap-2">
-            <div className="flex rounded-lg bg-white p-1 ring-1 ring-slate-200">
+            <div className="flex rounded-lg bg-surface p-1 ring-1 ring-slate-200">
               {(["table", "calendar"] as const).map((v) => (
                 <Link key={v} href={withView(v)} className={`rounded-md px-3 py-1.5 text-sm ${view === v ? "bg-calm-700 text-white" : "text-slate-600"}`}>
                   {v === "table" ? "Table" : "Calendar"}
@@ -90,7 +90,7 @@ async function Table({ filters }: { filters: ReturnType<typeof parseApptFilters>
   const rows = await prisma.appointment.findMany({ where: apptWhere(filters), orderBy: { startsAt: "asc" }, take: 500 });
   if (rows.length === 0) return <Panel><p className="text-sm text-slate-500">No appointments match these filters.</p></Panel>;
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70">
+    <div className="overflow-x-auto rounded-2xl bg-surface shadow-sm ring-1 ring-slate-200/70">
       <table className="w-full text-left text-sm">
         <thead className="bg-slate-50 text-xs uppercase text-slate-500">
           <tr>
@@ -161,7 +161,7 @@ async function Calendar({ month, filters }: { month: string; filters: ReturnType
         {days.map((d) => {
           const items = byDay.get(d) ?? [];
           return (
-            <div key={d} className={`min-h-24 bg-white p-1.5 ${d.slice(0, 7) !== current ? "opacity-40" : ""}`}>
+            <div key={d} className={`min-h-24 bg-surface p-1.5 ${d.slice(0, 7) !== current ? "opacity-40" : ""}`}>
               <Link
                 href={`/admin/appointments?from=${d}&to=${d}`}
                 className={`mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full ${d === today ? "bg-calm-700 text-white" : "text-slate-600 hover:bg-calm-50"}`}

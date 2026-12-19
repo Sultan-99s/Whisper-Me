@@ -42,7 +42,7 @@ export function PageTitle({ children, actions }: { children: ReactNode; actions?
 
 export function Panel({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70 ${className}`}>
+    <section className={`rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-slate-200/70 ${className}`}>
       {title && <h2 className="mb-4 font-semibold text-calm-900">{title}</h2>}
       {children}
     </section>
@@ -60,7 +60,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const smallInput =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-calm-600 focus:ring-2 focus:ring-calm-600/30 focus:outline-none";
+  "w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm focus:border-calm-600 focus:ring-2 focus:ring-calm-600/30 focus:outline-none";
 export const smallBtn = "btn-primary px-3 py-2 text-sm rounded-lg";
-export const ghostBtn = "btn px-3 py-2 text-sm rounded-lg bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50";
-export const dangerBtn = "btn px-3 py-2 text-sm rounded-lg bg-white text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50";
+export const ghostBtn = "btn px-3 py-2 text-sm rounded-lg bg-surface text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50";
+export const dangerBtn = "btn px-3 py-2 text-sm rounded-lg bg-surface text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50";

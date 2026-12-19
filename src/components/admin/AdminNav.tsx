@@ -27,7 +27,7 @@ export default function AdminNav({ urgentCount }: { urgentCount: number }) {
           >
             {l.label}
             {l.href === "/admin/urgent" && urgentCount > 0 && (
-              <span className={`rounded-full px-2 text-xs ${active ? "bg-white text-rose-700" : "bg-rose-600 text-white"}`}>{urgentCount}</span>
+              <span className={`rounded-full px-2 text-xs ${active ? "bg-surface text-rose-700" : "bg-rose-600 text-white"}`}>{urgentCount}</span>
             )}
           </Link>
         );

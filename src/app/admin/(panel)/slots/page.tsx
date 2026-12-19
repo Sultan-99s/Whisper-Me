@@ -81,7 +81,7 @@ export default async function SlotsPage({ searchParams }: PageProps<"/admin/slot
                         <span className={`rounded-full px-1.5 text-[10px] leading-4 ${state === "selected" ? "bg-white/20 text-white" : "bg-calm-100 text-calm-800"}`}>{open}</span>
                       )}
                       {booked > 0 && (
-                        <span className={`rounded-full px-1.5 text-[10px] leading-4 ${state === "selected" ? "bg-white text-calm-800" : "bg-calm-700 text-white"}`}>{booked}</span>
+                        <span className={`rounded-full px-1.5 text-[10px] leading-4 ${state === "selected" ? "bg-surface text-calm-800" : "bg-calm-700 text-white"}`}>{booked}</span>
                       )}
                     </span>
                   )}
@@ -111,7 +111,7 @@ export default async function SlotsPage({ searchParams }: PageProps<"/admin/slot
                 const appt = s.appointments[0];
                 const past = s.startsAt <= now;
                 const state = appt ? (appt.status === "CONFIRMED" ? "Booked" : "Held") : s.enabled ? "Open" : "Closed";
-                const tone = appt ? "bg-calm-50 ring-calm-200" : s.enabled ? "bg-white ring-slate-200" : "bg-slate-50 ring-slate-200 opacity-70";
+                const tone = appt ? "bg-calm-50 ring-calm-200" : s.enabled ? "bg-surface ring-slate-200" : "bg-slate-50 ring-slate-200 opacity-70";
                 return (
                   <li key={s.id} className={`rounded-xl p-3 ring-1 ${tone}`}>
                     <div className="flex items-center justify-between gap-2">

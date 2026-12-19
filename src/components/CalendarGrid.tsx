@@ -12,12 +12,12 @@ export type DayState = "available" | "selected" | "unavailable" | "past";
 export function dayCellClass(state: DayState, isToday: boolean): string {
   const base =
     "relative flex aspect-square w-full flex-col items-center justify-center rounded-xl text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-calm-600 sm:aspect-[5/4]";
-  const today = isToday ? " ring-2 ring-calm-500 ring-offset-1" : "";
+  const today = isToday ? " ring-2 ring-calm-500 ring-offset-1 ring-offset-surface" : "";
   switch (state) {
     case "selected":
       return `${base}${today} bg-calm-700 font-semibold text-white shadow-sm`;
     case "available":
-      return `${base}${today} bg-white font-medium text-slate-900 ring-1 ring-calm-200 hover:bg-calm-50 hover:ring-calm-500`;
+      return `${base}${today} bg-surface font-medium text-slate-900 ring-1 ring-calm-200 hover:bg-calm-50 hover:ring-calm-500`;
     case "unavailable":
       return `${base}${today} text-slate-400 opacity-60 blur-[0.6px]`;
     case "past":

@@ -47,7 +47,7 @@ export default async function Dashboard() {
           <Link
             key={s.label}
             href={s.href}
-            className={`rounded-2xl p-4 shadow-sm ring-1 transition-colors ${s.alert ? "bg-rose-50 ring-rose-200 hover:bg-rose-100" : "bg-white ring-slate-200/70 hover:bg-calm-50"}`}
+            className={`rounded-2xl p-4 shadow-sm ring-1 transition-colors ${s.alert ? "bg-rose-50 ring-rose-200 hover:bg-rose-100" : "bg-surface ring-slate-200/70 hover:bg-calm-50"}`}
           >
             <p className={`text-3xl font-bold ${s.alert ? "text-rose-700" : "text-calm-800"}`}>{s.value}</p>
             <p className="mt-1 text-xs text-slate-600">{s.label}</p>

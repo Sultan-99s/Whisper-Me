@@ -161,7 +161,7 @@ export default function BookingFlow(props: {
                       setError(null);
                       setStep("email");
                     }}
-                    className="rounded-xl bg-white px-3 py-3 text-center ring-1 ring-slate-200 transition-colors hover:bg-calm-50 hover:ring-calm-500"
+                    className="rounded-xl bg-surface px-3 py-3 text-center ring-1 ring-slate-200 transition-colors hover:bg-calm-50 hover:ring-calm-500"
                   >
                     <span className="block font-medium text-slate-900">{formatTime(new Date(s.startsAt), lang)}</span>
                     <span className="text-xs text-slate-500">

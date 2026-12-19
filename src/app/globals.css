@@ -12,11 +12,65 @@
   --color-calm-900: #134e4a;
   --color-sand-50: #fbfaf7;
   --color-sand-100: #f4f1ea;
+  --color-surface: #ffffff; /* cards, inputs, header */
   --font-sans: var(--font-inter), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+/* ---------------------------------------------------------------- dark mode
+   Turned on by the "dark" class on <html> (see ThemeScript / ThemeToggle).
+   Instead of adding dark: classes everywhere, the palette itself is redefined:
+   light tints become dark tints and dark text becomes light text.
+   "white" turns near-black, so text-white on teal buttons stays readable
+   because the teal accents become light in dark mode. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --color-white: #0b1220;
+  --color-surface: #131c2e;
+  --color-sand-50: #0b1220;
+  --color-sand-100: #1c2638;
+
+  --color-slate-50: #172133;
+  --color-slate-100: #1e293b;
+  --color-slate-200: #334155;
+  --color-slate-300: #475569;
+  --color-slate-400: #64748b;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #cbd5e1;
+  --color-slate-700: #e2e8f0;
+  --color-slate-800: #f1f5f9;
+  --color-slate-900: #f8fafc;
+
+  --color-calm-50: #10292a;
+  --color-calm-100: #134e4a;
+  --color-calm-200: #1d5f5a;
+  --color-calm-500: #2dd4bf;
+  --color-calm-600: #2dd4bf;
+  --color-calm-700: #2dd4bf;
+  --color-calm-800: #5eead4;
+  --color-calm-900: #99f6e4;
+
+  --color-rose-50: #2a1219;
+  --color-rose-100: #4c0519;
+  --color-rose-200: #881337;
+  --color-rose-600: #fb7185;
+  --color-rose-700: #fb7185;
+  --color-rose-800: #fda4af;
+  --color-rose-900: #fecdd3;
+
+  --color-amber-100: #3b2405;
+  --color-amber-700: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-orange-100: #431407;
+  --color-orange-800: #fdba74;
+  --color-sky-100: #082f49;
+  --color-sky-800: #7dd3fc;
 }
 
 body {
@@ -34,11 +88,11 @@ body {
   @apply btn bg-calm-700 text-white hover:bg-calm-800;
 }
 @utility btn-secondary {
-  @apply btn bg-white text-calm-800 ring-1 ring-calm-200 hover:bg-calm-50;
+  @apply btn bg-surface text-calm-800 ring-1 ring-calm-200 hover:bg-calm-50;
 }
 @utility input {
-  @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 placeholder-slate-400 focus:border-calm-600 focus:ring-2 focus:ring-calm-600/30 focus:outline-none;
+  @apply w-full rounded-xl border border-slate-300 bg-surface px-4 py-3 text-base text-slate-900 placeholder-slate-400 focus:border-calm-600 focus:ring-2 focus:ring-calm-600/30 focus:outline-none;
 }
 @utility card {
-  @apply rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70;
+  @apply rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-slate-200/70;
 }
