@@ -82,7 +82,7 @@ export default function UrgentFlow({ lang, privacyNotice }: { lang: Lang; privac
             <input type="checkbox" className="mt-1 h-4 w-4 accent-calm-700" checked={agree} onChange={(e) => setAgree(e.target.checked)} required />
             <span>{t.agree}</span>
           </label>
-          <button type="submit" className="btn-primary w-full" disabled={pending || !agree}>
+          <button type="submit" className="btn-urgent w-full" disabled={pending || !agree}>
             {pending ? t.sending : t.submitUrgent}
           </button>
         </form>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// Scheduling and peer chat are separate sections.
+// Scheduling and stranger chat are separate sections.
 const sections = [
   {
     title: "Counseling",
@@ -16,7 +16,7 @@ const sections = [
     ],
   },
   {
-    title: "Peer chat",
+    title: "Stranger chat",
     links: [
       { href: "/admin/chat", label: "Overview & settings" },
       { href: "/admin/chat/reports", label: "Reports" },

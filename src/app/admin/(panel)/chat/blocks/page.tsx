@@ -16,7 +16,7 @@ export default async function ChatBlocksPage() {
     <div className="max-w-4xl">
       <PageTitle>Chat blocks</PageTitle>
       <p className="-mt-3 mb-6 text-sm text-slate-500">
-        People blocked from peer chat. Blocks come from repeated reports (automatic) or from you on the{" "}
+        People blocked from stranger chat. Blocks come from repeated reports (automatic) or from you on the{" "}
         <Link href="/admin/chat/reports" className="text-calm-700 hover:underline">reports page</Link>. Expired blocks are removed automatically.
       </p>
       {blocks.length === 0 ? (

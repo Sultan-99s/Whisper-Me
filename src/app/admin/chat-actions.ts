@@ -1,6 +1,6 @@
 "use server";
 
-// Admin actions for peer chat. Kept apart from the scheduling actions in actions.ts.
+// Admin actions for stranger chat. Kept apart from the scheduling actions in actions.ts.
 // Each one checks the admin session itself.
 
 import { refresh } from "next/cache";

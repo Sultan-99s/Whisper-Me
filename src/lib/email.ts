@@ -54,24 +54,24 @@ function build(subject: string, blocks: Block[]): Omit<Mail, "to" | "ics"> {
     } else if ("code" in b) {
       text.push(b.code);
       html.push(
-        `<p style="margin:8px 0 18px;font-size:30px;letter-spacing:8px;font-weight:700;color:#0f766e">${esc(b.code)}</p>`,
+        `<p style="margin:8px 0 18px;font-size:30px;letter-spacing:8px;font-weight:700;color:#1d4ed8">${esc(b.code)}</p>`,
       );
     } else if ("button" in b) {
       text.push(`${b.button.label}: ${b.button.url}`);
       html.push(
-        `<p style="margin:8px 0 18px"><a href="${esc(b.button.url)}" style="background:#0f766e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;display:inline-block">${esc(b.button.label)}</a><br><span style="font-size:12px;color:#64748b">${esc(b.button.url)}</span></p>`,
+        `<p style="margin:8px 0 18px"><a href="${esc(b.button.url)}" style="background:#1d4ed8;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;display:inline-block">${esc(b.button.label)}</a><br><span style="font-size:12px;color:#64748b">${esc(b.button.url)}</span></p>`,
       );
     } else {
       text.push(b.box.join("\n"));
       html.push(
-        `<div style="background:#f0fdfa;border:1px solid #ccfbf1;border-radius:10px;padding:12px 16px;margin:0 0 16px">${b.box.map((l) => `<div style="line-height:1.7">${esc(l)}</div>`).join("")}</div>`,
+        `<div style="background:#eff6ff;border:1px solid #dbeafe;border-radius:10px;padding:12px 16px;margin:0 0 16px">${b.box.map((l) => `<div style="line-height:1.7">${esc(l)}</div>`).join("")}</div>`,
       );
     }
   }
   return {
     subject,
     text: text.join("\n\n") + "\n\n— Whisper-Me",
-    html: `<div style="font-family:Arial,'Noto Sans Bengali',sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1e293b"><h2 style="color:#0f766e;margin:0 0 18px">Whisper-Me</h2>${html.join("")}<p style="margin-top:24px;font-size:12px;color:#64748b">Whisper-Me · Anonymous counseling · বেনামি কাউন্সেলিং</p></div>`,
+    html: `<div style="font-family:Arial,'Noto Sans Bengali',sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1e293b"><h2 style="color:#1d4ed8;margin:0 0 18px">Whisper-Me</h2>${html.join("")}<p style="margin-top:24px;font-size:12px;color:#64748b">Whisper-Me · Anonymous counseling · বেনামি কাউন্সেলিং</p></div>`,
   };
 }
 

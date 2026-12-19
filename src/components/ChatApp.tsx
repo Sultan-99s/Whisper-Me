@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Icon from "@/components/Icons";
 import { MAX_MESSAGE_LENGTH } from "@/lib/chat-filter";
 import { fill, ui, type Lang } from "@/lib/i18n";
 import { dhakaToUtc, formatDateTime, formatNumber, formatTime, todayInDhaka } from "@/lib/time";
 
-type Phase = "loading" | "rules" | "lobby" | "starting" | "waiting" | "chatting" | "ended"; // "starting": polling paused until the server confirms
+type Phase = "loading" | "intro" | "starting" | "waiting" | "chatting" | "ended"; // "starting": polling paused until the server confirms
 type Lobby = { open: boolean; enabled: boolean; hours: { from: string; to: string } | null; blockedUntil: string | null; online: number; waiting: number };
 type Message = { id: number; mine: boolean; body: string; crisis: boolean; at: string };
 type ChatText = (typeof ui)[Lang]["chat"];
@@ -61,7 +62,11 @@ export default function ChatApp({ lang }: { lang: Lang }) {
         setCounts({ online: l.online, waiting: l.waiting });
       })
       .catch(() => {})
-      .finally(() => alive && setPhase(sessionStorage.getItem(RULES_KEY) ? "lobby" : "rules"));
+      .finally(() => {
+        if (!alive) return;
+        setAgreed(Boolean(sessionStorage.getItem(RULES_KEY)));
+        setPhase("intro");
+      });
     return () => {
       alive = false;
     };
@@ -102,7 +107,7 @@ export default function ChatApp({ lang }: { lang: Lang }) {
           setPhase("ended");
           return;
         } else {
-          setPhase("lobby"); // the search was cancelled on the server (for example chat was closed)
+          setPhase("intro"); // the search was cancelled on the server (for example chat was closed)
           refreshLobby();
           return;
         }
@@ -146,12 +151,12 @@ export default function ChatApp({ lang }: { lang: Lang }) {
       else {
         if (r.error === "too_fast") setError("too_fast");
         else if (r.error === "closed") setError("closed");
-        setPhase("lobby");
+        setPhase("intro");
         refreshLobby();
       }
     } catch {
       setError("network");
-      setPhase("lobby");
+      setPhase("intro");
     }
   };
 
@@ -165,7 +170,7 @@ export default function ChatApp({ lang }: { lang: Lang }) {
       setEnded(reason);
       setPhase("ended");
     } else {
-      setPhase("lobby");
+      setPhase("intro");
       refreshLobby();
     }
   };
@@ -182,7 +187,7 @@ export default function ChatApp({ lang }: { lang: Lang }) {
         lastId.current = Math.max(lastId.current, r.message.id);
         setMessages((prev) => (prev.some((m) => m.id === r.message.id) ? prev : [...prev, r.message]));
       } else if (r.error === "blocked") {
-        setPhase("lobby");
+        setPhase("intro");
         refreshLobby();
       } else if (r.error in t.errors) {
         setError(r.error as ErrorKey);
@@ -199,99 +204,134 @@ export default function ChatApp({ lang }: { lang: Lang }) {
   const hhmm = (time: string) => formatTime(dhakaToUtc(todayInDhaka(), time), lang);
 
   const onlinePill = (
-    <span className="inline-flex items-center gap-2 rounded-full bg-calm-50 px-3 py-1 text-sm text-calm-800 ring-1 ring-calm-200">
+    <span className="inline-flex items-center gap-2 rounded-full bg-ocean-50 px-3 py-1 text-sm font-medium text-ocean-800 ring-1 ring-ocean-200">
       <span className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-calm-500 opacity-60" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-calm-600" />
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
       </span>
       {fill(t.online, { n: n(counts.online) })}
     </span>
   );
 
-  // ---------------------------------------------------------------- screens
+  // What the start card shows instead of the button when chat can't be used.
+  const blocked = lobby?.blockedUntil;
+  const unavailable = !lobby
+    ? null
+    : blocked
+      ? fill(t.blocked, { until: formatDateTime(new Date(blocked), lang) })
+      : !lobby.enabled
+        ? t.disabled
+        : !lobby.open
+          ? `${t.closed} ${lobby.hours ? fill(t.closedHours, { from: hhmm(lobby.hours.from), to: hhmm(lobby.hours.to) }) : ""}`
+          : null;
 
-  if (phase === "loading") return <div className="card h-64 animate-pulse" />;
-
-  if (phase === "rules") {
-    return (
-      <div className="card">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold text-calm-900">{t.rulesTitle}</h2>
-          {onlinePill}
-        </div>
-        <ul className="space-y-3">
-          {t.rules.map((rule) => (
-            <li key={rule} className="flex gap-3 text-slate-700">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-calm-600" aria-hidden />
-              {rule}
-            </li>
-          ))}
-        </ul>
-        <label className="mt-6 flex items-start gap-3 rounded-xl bg-sand-100 p-4 text-sm">
-          <input type="checkbox" className="mt-1 h-4 w-4 accent-calm-700" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          <span>{t.ageConfirm}</span>
-        </label>
-        <button
-          type="button"
-          className="btn-primary mt-5 w-full"
-          disabled={!agreed}
-          onClick={() => {
-            sessionStorage.setItem(RULES_KEY, "1");
-            setPhase("lobby");
-          }}
-        >
-          {t.agree}
-        </button>
-      </div>
-    );
-  }
-
-  if (phase === "lobby" || phase === "ended") {
-    const blocked = lobby?.blockedUntil;
-    return (
-      <div className="card text-center">
-        {phase === "ended" && (
-          <div className="mb-6 rounded-xl bg-sand-100 p-5">
-            <h2 className="text-lg font-semibold text-calm-900">{t.endedTitle}</h2>
-            <p className="mt-1 text-slate-600">{ended === "partner" ? t.endedPartner : ended === "self" ? t.endedSelf : t.reportedDone}</p>
-          </div>
-        )}
+  const startCard = (
+    <div className="card ring-ocean-200 lg:sticky lg:top-24">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold text-ocean-900">{phase === "ended" ? t.endedTitle : t.readyTitle}</h2>
         {onlinePill}
-        {lobby && lobby.waiting > 0 && <p className="mt-2 text-sm text-slate-500">{fill(t.waitingNow, { n: n(lobby.waiting) })}</p>}
+      </div>
+      {phase === "ended" && (
+        <p className="mt-2 rounded-xl bg-ocean-50 px-4 py-3 text-sm text-slate-700">
+          {ended === "partner" ? t.endedPartner : ended === "self" ? t.endedSelf : t.reportedDone}
+        </p>
+      )}
+      {lobby && lobby.waiting > 0 && <p className="mt-2 text-sm text-slate-500">{fill(t.waitingNow, { n: n(lobby.waiting) })}</p>}
 
-        {error && error !== "network" && <p role="alert" className="mx-auto mt-4 max-w-md rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{t.errors[error]}</p>}
+      <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-slate-500">{t.rulesTitle}</h3>
+      <ul className="mt-3 space-y-2.5">
+        {t.rules.map((rule) => (
+          <li key={rule} className="flex gap-2.5 text-sm text-slate-700">
+            <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-ocean-600" />
+            {rule}
+          </li>
+        ))}
+      </ul>
 
-        {!lobby ? (
-          <div className="mx-auto mt-6 h-12 w-48 animate-pulse rounded-xl bg-slate-100" />
-        ) : blocked ? (
-          <p className="mx-auto mt-6 max-w-md rounded-xl bg-rose-50 p-4 text-rose-800">{fill(t.blocked, { until: formatDateTime(new Date(blocked), lang) })}</p>
-        ) : !lobby.enabled ? (
-          <p className="mx-auto mt-6 max-w-md text-slate-600">{t.disabled}</p>
-        ) : !lobby.open ? (
-          <p className="mx-auto mt-6 max-w-md text-slate-600">
-            {t.closed} {lobby.hours && fill(t.closedHours, { from: hhmm(lobby.hours.from), to: hhmm(lobby.hours.to) })}
-          </p>
-        ) : (
-          <button type="button" className="btn-primary mt-6 px-10" onClick={start}>
+      {error && error !== "network" && <p role="alert" className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{t.errors[error]}</p>}
+
+      {!lobby ? (
+        <div className="mt-5 h-12 animate-pulse rounded-xl bg-slate-100" />
+      ) : unavailable ? (
+        <p className={`mt-5 rounded-xl p-4 text-sm ${blocked ? "bg-rose-50 text-rose-800" : "bg-sand-100 text-slate-700"}`}>{unavailable}</p>
+      ) : (
+        <>
+          <label className="mt-5 flex items-start gap-3 rounded-xl bg-ocean-50 p-3.5 text-sm text-slate-700 ring-1 ring-ocean-100">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-ocean-600" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>{t.ageConfirm}</span>
+          </label>
+          <button
+            type="button"
+            className="btn-ocean mt-4 w-full"
+            disabled={!agreed}
+            onClick={() => {
+              sessionStorage.setItem(RULES_KEY, "1");
+              start();
+            }}
+          >
+            <Icon name="chat" />
             {phase === "ended" ? t.newChat : t.start}
           </button>
-        )}
-        {lobby?.hours && lobby.open && <p className="mt-4 text-xs text-slate-500">{fill(t.closedHours, { from: hhmm(lobby.hours.from), to: hhmm(lobby.hours.to) })}</p>}
+          {lobby.hours && <p className="mt-3 text-center text-xs text-slate-500">{fill(t.closedHours, { from: hhmm(lobby.hours.from), to: hhmm(lobby.hours.to) })}</p>}
+        </>
+      )}
+    </div>
+  );
+
+  // ---------------------------------------------------------------- screens
+
+  if (phase === "loading") return <div className="card h-80 animate-pulse" />;
+
+  if (phase === "intro" || phase === "ended") {
+    return (
+      // One start card: after "Our aim" on phones, in its own column on wide screens.
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <section className="card lg:col-span-3">
+          <span className="icon-tile bg-ocean-100 text-ocean-700">
+            <Icon name="heart" />
+          </span>
+          <h2 className="mt-4 text-xl font-semibold text-ocean-900">{t.aimTitle}</h2>
+          <p className="mt-2 leading-relaxed text-slate-600">{t.aim}</p>
+        </section>
+        <div className="lg:col-span-2 lg:col-start-4 lg:row-span-2 lg:row-start-1">{startCard}</div>
+        <section className="lg:col-span-3">
+          <h2 className="mb-3 text-xl font-semibold text-ocean-900">{t.helpsTitle}</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {t.helps.map((h) => (
+              <div key={h.title} className="card p-5!">
+                <span className="icon-tile h-10 w-10 bg-ocean-100 text-ocean-700">
+                  <Icon name={h.icon} />
+                </span>
+                <h3 className="mt-3 font-semibold text-slate-900">{h.title}</h3>
+                <p className="mt-1 text-sm text-slate-600">{h.text}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 rounded-xl bg-sand-100 p-4 text-sm text-slate-600">
+            {t.notCounseling}{" "}
+            <Link href={`/${lang}/book`} className="font-medium text-calm-700 underline">
+              {ui[lang].bookCta}
+            </Link>
+          </p>
+        </section>
       </div>
     );
   }
 
   if (phase === "waiting" || phase === "starting") {
     return (
-      <div className="card text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center" aria-hidden>
-          <span className="absolute h-16 w-16 animate-ping rounded-full bg-calm-200 opacity-50" />
-          <span className="relative h-10 w-10 rounded-full bg-calm-600" />
+      <div className="card mx-auto max-w-xl py-12 text-center">
+        <div className="relative mx-auto flex h-28 w-28 items-center justify-center" aria-hidden>
+          <span className="absolute inset-0 animate-ping rounded-full bg-ocean-200 opacity-40" />
+          <span className="absolute inset-4 animate-pulse rounded-full bg-ocean-100" />
+          <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-linear-to-br from-ocean-500 to-ocean-700 text-white shadow-lg shadow-ocean-600/30">
+            <Icon name="user" className="h-7 w-7" />
+          </span>
         </div>
-        <p className="mt-6 text-lg font-medium text-calm-900" role="status">{t.searching}</p>
+        <p className="mt-6 text-lg font-semibold text-ocean-900" role="status">{t.searching}</p>
         <p className="mt-2 text-sm text-slate-500">{fill(t.online, { n: n(counts.online) })}</p>
         {error === "network" && <p className="mt-3 text-sm text-amber-700">{t.errors.network}</p>}
-        <button type="button" className="btn-secondary mt-6" onClick={() => leave(null)}>
+        <button type="button" className="btn-secondary mt-7" onClick={() => leave(null)}>
           {t.cancel}
         </button>
       </div>
@@ -299,59 +339,80 @@ export default function ChatApp({ lang }: { lang: Lang }) {
   }
 
   // chatting
+  const actionBtn = "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition-colors";
   return (
-    <div className="card flex flex-col p-0!">
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 px-4 py-3">
-        <span className="flex items-center gap-2 font-medium text-slate-800">
-          <span className="h-2.5 w-2.5 rounded-full bg-calm-600" aria-hidden /> {t.stranger}
-        </span>
+    <div className="mx-auto flex max-w-3xl flex-col overflow-hidden rounded-3xl bg-surface shadow-lg shadow-ocean-900/5 ring-1 ring-slate-200/70">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200/70 bg-linear-to-r from-ocean-50 to-surface px-4 py-3">
+        <div className="flex items-center gap-3">
+          <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-ocean-500 to-ocean-700 text-white">
+            <Icon name="user" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-surface" aria-hidden />
+          </span>
+          <div className="leading-tight">
+            <p className="font-semibold text-slate-900">{t.stranger}</p>
+            <p className="text-xs text-slate-500">{t.status}</p>
+          </div>
+        </div>
         <div className="flex items-center gap-1.5">
-          <button type="button" className="rounded-lg px-3 py-1.5 text-sm text-calm-800 ring-1 ring-calm-200 hover:bg-calm-50" onClick={start}>
-            {t.next}
+          <button type="button" className={`${actionBtn} text-ocean-800 ring-ocean-200 hover:bg-ocean-50`} onClick={start} title={t.next}>
+            <Icon name="next" className="h-4 w-4" />
+            <span className="hidden sm:inline">{t.next}</span>
           </button>
-          <button type="button" className="rounded-lg px-3 py-1.5 text-sm text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50" onClick={() => window.confirm(t.confirmLeave) && leave("self")}>
-            {t.leave}
+          <button type="button" className={`${actionBtn} text-slate-700 ring-slate-200 hover:bg-slate-50`} onClick={() => window.confirm(t.confirmLeave) && leave("self")} title={t.leave}>
+            <Icon name="leave" className="h-4 w-4" />
+            <span className="hidden sm:inline">{t.leave}</span>
           </button>
-          <button type="button" className="rounded-lg px-3 py-1.5 text-sm text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50" onClick={() => setReportOpen(true)}>
-            {t.report}
+          <button type="button" className={`${actionBtn} text-rose-700 ring-rose-200 hover:bg-rose-50`} onClick={() => setReportOpen(true)} title={t.report}>
+            <Icon name="flag" className="h-4 w-4" />
+            <span className="hidden sm:inline">{t.report}</span>
           </button>
         </div>
       </div>
 
       {crisis && (
-        <div role="alert" className="border-b border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
-          {t.crisis}{" "}
-          <Link href={`/${lang}/urgent`} target="_blank" className="font-medium underline">
-            {t.crisisLink}
-          </Link>
+        <div role="alert" className="flex gap-2 border-b border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            {t.crisis}{" "}
+            <Link href={`/${lang}/urgent`} target="_blank" className="font-semibold underline">
+              {t.crisisLink}
+            </Link>
+          </p>
         </div>
       )}
 
-      <div ref={listRef} className="h-[55vh] min-h-72 space-y-2 overflow-y-auto px-4 py-4" aria-live="polite">
-        <p className="mx-auto w-fit rounded-full bg-sand-100 px-3 py-1 text-center text-xs text-slate-500">{t.connected}</p>
-        {messages.map((m) => (
-          <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
-            <p
-              className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 ${
-                m.mine ? "rounded-br-md bg-calm-700 text-white" : "rounded-bl-md bg-slate-100 text-slate-900"
-              }`}
-            >
-              <span className="sr-only">{m.mine ? t.you : t.stranger}: </span>
-              {m.body}
-            </p>
-          </div>
-        ))}
+      <div ref={listRef} className="h-[58vh] min-h-80 space-y-1.5 overflow-y-auto bg-ocean-50/40 px-4 py-5" aria-live="polite">
+        <div className="mb-4 text-center">
+          <p className="mx-auto w-fit rounded-full bg-surface px-3 py-1 text-xs font-medium text-ocean-800 shadow-sm ring-1 ring-ocean-100">{t.connected}</p>
+          <p className="mt-1.5 text-[11px] text-slate-400">{t.deletedNote}</p>
+        </div>
+        {messages.map((m, i) => {
+          const firstOfGroup = i === 0 || messages[i - 1].mine !== m.mine;
+          return (
+            <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"} ${firstOfGroup ? "pt-2" : ""}`}>
+              <div
+                className={`max-w-[78%] rounded-2xl px-3.5 py-2 shadow-sm ${
+                  m.mine ? "rounded-br-md bg-linear-to-br from-ocean-500 to-ocean-700 text-white" : "rounded-bl-md bg-surface text-slate-900 ring-1 ring-slate-200/70"
+                }`}
+              >
+                <span className="sr-only">{m.mine ? t.you : t.stranger}: </span>
+                <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                <p className={`mt-0.5 text-right text-[10px] ${m.mine ? "text-white/70" : "text-slate-400"}`}>{formatTime(new Date(m.at), lang)}</p>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <form
-        className="border-t border-slate-200/70 p-3"
+        className="border-t border-slate-200/70 bg-surface p-3"
         onSubmit={(e) => {
           e.preventDefault();
           send();
         }}
       >
         {error && <p role="alert" className={`mb-2 rounded-lg px-3 py-1.5 text-sm ${error === "network" ? "bg-amber-100 text-amber-800" : "bg-rose-50 text-rose-800"}`}>{t.errors[error]}</p>}
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-2 rounded-3xl bg-sand-100 p-1.5 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-ocean-500">
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -366,15 +427,21 @@ export default function ChatApp({ lang }: { lang: Lang }) {
             maxLength={MAX_MESSAGE_LENGTH}
             placeholder={t.placeholder}
             aria-label={t.placeholder}
-            className="input max-h-32 min-h-12 resize-none py-2.5"
+            className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-3 py-2 text-slate-900 placeholder-slate-400 outline-none"
             autoFocus
           />
-          <button type="submit" className="btn-primary h-12 shrink-0 px-5" disabled={!draft.trim() || sending}>
-            {t.send}
+          <button
+            type="submit"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ocean-600 text-white shadow-sm transition hover:bg-ocean-700 disabled:opacity-40"
+            disabled={!draft.trim() || sending}
+            aria-label={t.send}
+            title={t.send}
+          >
+            <Icon name="send" className="h-[18px] w-[18px]" />
           </button>
         </div>
         {draft.length > MAX_MESSAGE_LENGTH - 80 && (
-          <p className="mt-1 text-right text-xs text-slate-500">
+          <p className="mt-1 pr-2 text-right text-xs text-slate-500">
             {n(draft.length)} / {n(MAX_MESSAGE_LENGTH)}
           </p>
         )}
@@ -406,7 +473,7 @@ function ReportDialog({ t, onClose, onSent }: { t: ChatText; onClose: () => void
   }, []);
 
   return (
-    <dialog ref={ref} onClose={onClose} className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl bg-surface p-0 text-slate-800 shadow-xl backdrop:bg-slate-900/50">
+    <dialog ref={ref} onClose={onClose} className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-3xl bg-surface p-0 text-slate-800 shadow-xl backdrop:bg-slate-900/50">
       <form
         className="p-6"
         onSubmit={async (e) => {
@@ -420,12 +487,12 @@ function ReportDialog({ t, onClose, onSent }: { t: ChatText; onClose: () => void
           onSent();
         }}
       >
-        <h2 className="text-lg font-semibold text-calm-900">{t.reportTitle}</h2>
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-rose-700"><Icon name="flag" className="h-5 w-5" />{t.reportTitle}</h2>
         <p className="mt-1 text-sm text-slate-600">{t.reportText}</p>
         <fieldset className="mt-4 space-y-2">
           {REASONS.map((r) => (
-            <label key={r} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm ring-1 ring-slate-200 has-[:checked]:bg-calm-50 has-[:checked]:ring-calm-500">
-              <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="accent-calm-700" />
+            <label key={r} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm ring-1 ring-slate-200 has-[:checked]:bg-ocean-50 has-[:checked]:ring-ocean-500">
+              <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="accent-ocean-600" />
               {t.reportReasons[r]}
             </label>
           ))}

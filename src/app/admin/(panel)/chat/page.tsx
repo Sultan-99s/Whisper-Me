@@ -39,7 +39,7 @@ export default async function ChatOverviewPage() {
           </span>
         }
       >
-        Peer chat
+        Stranger chat
       </PageTitle>
       <p className="-mt-3 mb-6 text-sm text-slate-500">
         Anonymous one-to-one chat between visitors. Messages are deleted when a chat ends; only reported chats are kept, for {settings.reportKeepDays} days.
@@ -67,7 +67,7 @@ export default async function ChatOverviewPage() {
           <ActionForm action={saveChatSettingsAction} className="space-y-4">
             <label className="flex items-center gap-3 rounded-xl bg-sand-100 p-3 text-sm font-medium">
               <input type="checkbox" name="enabled" defaultChecked={settings.enabled} className="h-4 w-4 accent-calm-700" />
-              Peer chat is turned on
+              Stranger chat is turned on
             </label>
             <div className="rounded-xl ring-1 ring-slate-200 p-3">
               <label className="flex items-center gap-3 text-sm">

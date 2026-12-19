@@ -70,9 +70,14 @@ export async function onlineCounts(now = new Date()) {
 /** Reads this visitor's presence row, creating it or refreshing lastSeen as needed. */
 async function touch(c: Client, now = new Date()) {
   const row = await prisma.chatPresence.findUnique({ where: { clientId: c.clientId } });
-  if (!row) return prisma.chatPresence.create({ data: { clientId: c.clientId, ipHash: c.ipHash, lastSeen: now } });
-  if (now.getTime() - row.lastSeen.getTime() < TOUCH_EVERY_MS && row.ipHash === c.ipHash) return row;
-  return prisma.chatPresence.update({ where: { clientId: c.clientId }, data: { lastSeen: now, ipHash: c.ipHash } });
+  if (row && now.getTime() - row.lastSeen.getTime() < TOUCH_EVERY_MS && row.ipHash === c.ipHash) return row;
+  // One atomic query (INSERT … ON CONFLICT), so two requests arriving together, or a row
+  // removed by cleanup in between, cannot make this fail.
+  return prisma.chatPresence.upsert({
+    where: { clientId: c.clientId },
+    create: { clientId: c.clientId, ipHash: c.ipHash, lastSeen: now },
+    update: { lastSeen: now, ipHash: c.ipHash },
+  });
 }
 
 // ---------------------------------------------------------------- lobby

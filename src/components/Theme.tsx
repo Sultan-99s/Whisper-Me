@@ -5,7 +5,7 @@ import { THEME_STORAGE_KEY } from "@/lib/theme";
 // Light / dark theme toggle. With no saved choice the site follows the device
 // setting; themeScript in src/lib/theme.ts applies it before the page is shown.
 
-export function ThemeToggle({ label, className = "" }: { label: string; className?: string }) {
+export function ThemeToggle({ label, className = "", onDark = false }: { label: string; className?: string; onDark?: boolean }) {
   return (
     <button
       type="button"
@@ -18,7 +18,7 @@ export function ThemeToggle({ label, className = "" }: { label: string; classNam
           localStorage.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
         } catch {}
       }}
-      className={`flex h-9 w-9 items-center justify-center rounded-full text-calm-800 ring-1 ring-calm-200 hover:bg-calm-50 ${className}`}
+      className={`flex h-10 w-10 items-center justify-center rounded-full ring-1 transition-colors ${onDark ? "text-snow/85 ring-snow/20 hover:bg-snow/10 hover:text-snow" : "text-calm-800 ring-calm-200 hover:bg-calm-50"} ${className}`}
     >
       {/* Both icons are rendered; CSS shows the right one, so server and client HTML match. */}
       <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 dark:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>

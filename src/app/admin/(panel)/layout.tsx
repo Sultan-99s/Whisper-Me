@@ -3,6 +3,7 @@ import Link from "next/link";
 import { logoutAction } from "@/app/admin/actions";
 import AdminNav from "@/components/admin/AdminNav";
 import Toaster from "@/components/admin/Toaster";
+import Brand from "@/components/Brand";
 import { ThemeToggle } from "@/components/Theme";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -23,9 +24,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <aside className="md:w-56 md:shrink-0">
         <div className="sticky top-6 space-y-4">
           <div className="flex items-center justify-between gap-2 px-2">
-            <Link href="/admin" className="flex items-center gap-2 text-lg font-semibold text-calm-800">
-              <img src="/icon.svg" alt="" className="h-8 w-8" /> Whisper-Me
-            </Link>
+            <Brand href="/admin" tagline="Admin" />
             <ThemeToggle label="Light or dark theme" />
           </div>
           <AdminNav urgentCount={urgentCount} chatReportCount={chatReportCount} />

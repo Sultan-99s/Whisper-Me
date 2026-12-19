@@ -1,19 +1,70 @@
 @import "tailwindcss";
 
-/* Calm palette: soft teal for actions, warm sand background, rose only for emergencies. */
+/* Palette: blue for everything, indigo for "Talk to a stranger", rose only for urgent help.
+   ("calm" is the main brand colour; the name stayed when it changed from teal to blue.) */
 @theme {
-  --color-calm-50: #f0fdfa;
-  --color-calm-100: #ccfbf1;
-  --color-calm-200: #99f6e4;
-  --color-calm-500: #14b8a6;
-  --color-calm-600: #0d9488;
-  --color-calm-700: #0f766e;
-  --color-calm-800: #115e59;
-  --color-calm-900: #134e4a;
-  --color-sand-50: #fbfaf7;
-  --color-sand-100: #f4f1ea;
-  --color-surface: #ffffff; /* cards, inputs, header */
+  --color-calm-50: #eff6ff;
+  --color-calm-100: #dbeafe;
+  --color-calm-200: #bfdbfe;
+  --color-calm-500: #3b82f6;
+  --color-calm-600: #2563eb;
+  --color-calm-700: #1d4ed8;
+  --color-calm-800: #1e40af;
+  --color-calm-900: #1e3a8a;
+  --color-ocean-50: #eef2ff;
+  --color-ocean-100: #e0e7ff;
+  --color-ocean-200: #c7d2fe;
+  --color-ocean-500: #6366f1;
+  --color-ocean-600: #4f46e5;
+  --color-ocean-700: #4338ca;
+  --color-ocean-800: #3730a3;
+  --color-ocean-900: #312e81;
+  --color-sand-50: #f6f8fd;
+  --color-sand-100: #eaf0fb;
+  --color-surface: #ffffff; /* cards, inputs */
+  /* Fixed colours for the dark header and footer: not changed by dark mode. */
+  --color-night-950: #18134a;
+  --color-night-900: #1f1957; /* rgb(31, 25, 87) */
+  --color-night-800: #2b2377;
+  --color-snow: #ffffff;
   --font-sans: var(--font-inter), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-brand: var(--font-outfit), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-blob: blob 18s ease-in-out infinite;
+  --animate-shimmer: shimmer 8s linear infinite;
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-typing: typing 1.2s ease-in-out infinite;
+  --animate-word-cycle: word-cycle 7.5s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+  --animate-spin-slow: spin 24s linear infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(40px, -30px) scale(1.1); }
+    66% { transform: translate(-30px, 25px) scale(0.92); }
+  }
+  @keyframes shimmer {
+    to { background-position: 200% center; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  /* Steps through four stacked words (the last repeats the first, so the loop is seamless). */
+  @keyframes word-cycle {
+    0%, 26% { transform: translateY(0); }
+    33%, 59% { transform: translateY(-25%); }
+    66%, 92% { transform: translateY(-50%); }
+    100% { transform: translateY(-75%); }
+  }
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
 }
 
 html {
@@ -46,14 +97,23 @@ html {
   --color-slate-800: #f1f5f9;
   --color-slate-900: #f8fafc;
 
-  --color-calm-50: #10292a;
-  --color-calm-100: #134e4a;
-  --color-calm-200: #1d5f5a;
-  --color-calm-500: #2dd4bf;
-  --color-calm-600: #2dd4bf;
-  --color-calm-700: #2dd4bf;
-  --color-calm-800: #5eead4;
-  --color-calm-900: #99f6e4;
+  --color-calm-50: #0f1b33;
+  --color-calm-100: #15295a;
+  --color-calm-200: #1f3a75;
+  --color-calm-500: #60a5fa;
+  --color-calm-600: #60a5fa;
+  --color-calm-700: #60a5fa;
+  --color-calm-800: #93c5fd;
+  --color-calm-900: #bfdbfe;
+
+  --color-ocean-50: #161a3a;
+  --color-ocean-100: #222863;
+  --color-ocean-200: #2e3580;
+  --color-ocean-500: #818cf8;
+  --color-ocean-600: #818cf8;
+  --color-ocean-700: #818cf8;
+  --color-ocean-800: #a5b4fc;
+  --color-ocean-900: #c7d2fe;
 
   --color-rose-50: #2a1219;
   --color-rose-100: #4c0519;
@@ -75,6 +135,11 @@ html {
 
 body {
   @apply bg-sand-50 text-slate-800 antialiased;
+  /* A soft teal glow at the top of every page; it follows the palette, so it works in dark mode too. */
+  background-image:
+    radial-gradient(56rem 28rem at 15% -8rem, color-mix(in oklab, var(--color-calm-100) 80%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at 95% -6rem, color-mix(in oklab, var(--color-ocean-100) 70%, transparent), transparent 70%);
+  background-repeat: no-repeat;
 }
 
 :lang(bn) body {
@@ -82,10 +147,19 @@ body {
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-calm-600 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-medium transition duration-200 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-calm-600 disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-calm-700 text-white hover:bg-calm-800;
+  @apply btn bg-linear-to-r from-calm-600 to-ocean-600 text-white shadow-lg shadow-calm-600/25 hover:shadow-xl hover:shadow-calm-600/30;
+}
+@utility btn-urgent {
+  @apply btn bg-linear-to-r from-rose-600 to-rose-500 text-white shadow-lg shadow-rose-600/25 hover:shadow-xl hover:shadow-rose-600/30;
+}
+@utility btn-ocean {
+  @apply btn bg-linear-to-r from-ocean-600 to-calm-600 text-white shadow-lg shadow-ocean-600/25 hover:shadow-xl hover:shadow-ocean-600/30;
+}
+@utility icon-tile {
+  @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-calm-100 to-ocean-100 text-calm-800;
 }
 @utility btn-secondary {
   @apply btn bg-surface text-calm-800 ring-1 ring-calm-200 hover:bg-calm-50;
@@ -94,5 +168,32 @@ body {
   @apply w-full rounded-xl border border-slate-300 bg-surface px-4 py-3 text-base text-slate-900 placeholder-slate-400 focus:border-calm-600 focus:ring-2 focus:ring-calm-600/30 focus:outline-none;
 }
 @utility card {
-  @apply rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-slate-200/70;
+  @apply rounded-3xl bg-surface p-6 shadow-sm shadow-calm-900/5 ring-1 ring-slate-200/70;
+}
+
+/* Headline text in a slowly moving blue gradient. */
+@utility text-gradient {
+  @apply bg-linear-to-r from-calm-600 via-ocean-500 to-calm-500 bg-clip-text text-transparent animate-shimmer;
+  background-size: 200% auto;
+}
+
+/* Sections fade in as they scroll into view (browsers without scroll timelines just show them). */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal-up linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 90%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
