@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Icon from "@/components/Icons";
+import { approvedFeedback } from "@/lib/feedback";
 import { isLang, ui } from "@/lib/i18n";
 import { getContent } from "@/lib/settings";
 
@@ -13,7 +14,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = ui[lang];
-  const c = await getContent(lang);
+  const [c, voices] = await Promise.all([getContent(lang), approvedFeedback(6)]);
   const num = (n: number) => n.toLocaleString(lang === "bn" ? "bn-BD" : "en");
 
   return (
@@ -194,6 +195,56 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </section>
 
+        {/* Free self-help tools */}
+        <section className="reveal mb-16">
+          <div className="mb-8 text-center">
+            <h2 className="font-brand text-3xl font-bold tracking-tight text-calm-900 sm:text-4xl">{t.toolsTitle}</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-balance text-slate-600">{t.toolsText}</p>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <Link
+              href={`/${lang}/self-check`}
+              className="group relative overflow-hidden rounded-3xl bg-linear-to-br from-calm-600 via-calm-700 to-ocean-700 p-8 text-white shadow-xl shadow-calm-700/20 transition duration-300 hover:-translate-y-1 hover:shadow-2xl dark:from-calm-100 dark:via-calm-100 dark:to-ocean-100"
+            >
+              <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-110 dark:bg-calm-500/10" aria-hidden />
+              {/* A small preview of the check: four answer chips */}
+              <div className="pointer-events-none absolute -bottom-6 right-6 hidden w-56 rotate-[-6deg] space-y-2 opacity-90 transition-transform duration-500 group-hover:rotate-[-3deg] sm:block" aria-hidden>
+                {[0, 1, 2, 3].map((n) => (
+                  <div key={n} className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs ${n === 1 ? "bg-white text-calm-800 dark:bg-calm-600 dark:text-white" : "bg-white/15 text-white/80 dark:bg-calm-500/15 dark:text-slate-600"}`}>
+                    <span className={`h-4 w-4 rounded-full ${n === 1 ? "bg-calm-600 dark:bg-white" : "bg-white/30 dark:bg-calm-500/30"}`} />
+                    <span className="h-2 flex-1 rounded-full bg-current opacity-30" />
+                  </div>
+                ))}
+              </div>
+              <div className="relative max-w-md">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/25 dark:bg-calm-500/15 dark:text-calm-800 dark:ring-calm-500/30">
+                  <Icon name="heart" className="h-3.5 w-3.5" /> {t.toolSelf.badge}
+                </span>
+                <h3 className="mt-4 font-brand text-2xl font-bold sm:text-3xl dark:text-calm-900">{t.toolSelf.title}</h3>
+                <p className="mt-3 text-white/85 dark:text-slate-600">{t.toolSelf.text}</p>
+                <span className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-semibold text-calm-700 shadow-lg dark:bg-calm-600 dark:text-white">
+                  {t.toolSelf.cta} <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+              </div>
+            </Link>
+            <Link href={`/${lang}/calm`} className="group card relative overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-calm-900/10">
+              {/* Breathing rings */}
+              <div className="pointer-events-none absolute -right-10 -top-10 grid h-44 w-44 place-items-center" aria-hidden>
+                <span className="absolute h-full w-full animate-ping rounded-full bg-ocean-200/40 [animation-duration:4s]" />
+                <span className="absolute h-2/3 w-2/3 rounded-full bg-linear-to-br from-calm-300 to-ocean-400 opacity-60" />
+              </div>
+              <span className="icon-tile relative">
+                <Icon name="smile" />
+              </span>
+              <h3 className="relative mt-4 font-brand text-2xl font-bold text-calm-900">{t.toolCalm.title}</h3>
+              <p className="relative mt-2 text-slate-600">{t.toolCalm.text}</p>
+              <span className="relative mt-5 inline-flex items-center gap-1.5 font-semibold text-calm-700">
+                {t.toolCalm.cta} <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </Link>
+          </div>
+        </section>
+
         {/* How it works */}
         <section className="reveal card mb-6 p-8">
           <h2 className="text-2xl font-bold tracking-tight text-calm-900">{t.howTitle}</h2>
@@ -231,6 +282,31 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <span aria-hidden>→</span>
           </Link>
         </section>
+
+        {/* Anonymous feedback, approved by the admin */}
+        {voices.length > 0 && (
+          <section className="reveal my-16">
+            <div className="mb-8 text-center">
+              <h2 className="font-brand text-3xl font-bold tracking-tight text-calm-900 sm:text-4xl">{t.voicesTitle}</h2>
+              <p className="mx-auto mt-3 max-w-2xl text-balance text-slate-600">{t.voicesText}</p>
+            </div>
+            <div className={`columns-1 gap-5 sm:columns-2 ${voices.length > 4 ? "lg:columns-3" : "mx-auto max-w-4xl"}`}>
+              {voices.map((v, i) => (
+                <figure key={v.id} className="card relative mb-5 break-inside-avoid p-6">
+                  <span className="absolute right-5 top-2 font-brand text-6xl leading-none text-calm-100" aria-hidden>&rdquo;</span>
+                  <blockquote lang={v.lang} className="relative leading-relaxed text-slate-700">{v.body}</blockquote>
+                  <figcaption className="mt-4 flex items-center gap-2.5 text-sm font-medium text-slate-500">
+                    <span className={`grid h-8 w-8 place-items-center rounded-full text-white ${["bg-linear-to-br from-calm-500 to-ocean-600", "bg-linear-to-br from-pink-400 to-ocean-500", "bg-linear-to-br from-sky-400 to-calm-600"][i % 3]}`}>
+                      <Icon name="mask" className="h-4 w-4" />
+                    </span>
+                    {t.voicesAnon}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <p className="mt-2 text-center text-sm text-slate-500">{t.voicesHow}</p>
+          </section>
+        )}
 
         <div className="reveal mb-16 grid gap-6 sm:grid-cols-2">
           <section className="card">

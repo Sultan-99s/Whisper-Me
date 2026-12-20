@@ -91,6 +91,24 @@ const emergency = (lang: Lang) =>
     : "Whisper-Me is not an emergency service. In an emergency, call 999.";
 
 export const emails = {
+  feedbackInvite(lang: Lang, url: string) {
+    return lang === "bn"
+      ? build("আপনার সেশন কেমন ছিল?", [
+          "Whisper-Me-এ কথা বলার জন্য ধন্যবাদ। আপনি চাইলে দুই লাইনে জানাতে পারেন, সেশনটি আপনাকে কীভাবে সাহায্য করেছে।",
+          "আপনার লেখা সম্পূর্ণ পরিচয়হীন থাকবে। আপনার নাম বা ইমেইল কোথাও দেখানো হবে না। আমরা পড়ে দেখার পর এটি ওয়েবসাইটে দেখানো হতে পারে, যাতে অন্যরা সাহস পায়।",
+          { button: { label: "পরিচয়হীন মতামত লিখুন", url } },
+          "না লিখতে চাইলে এই ইমেইলটি উপেক্ষা করুন। লিংকটি ৩০ দিন কাজ করবে এবং একবারই ব্যবহার করা যাবে।",
+          emergency(lang),
+        ])
+      : build("How was your session?", [
+          "Thank you for talking to Whisper-Me. If you like, tell us in a line or two how the session helped you.",
+          "Your note stays completely anonymous. Your name and email are never shown. After we read it, it may appear on the website to give others the courage to reach out.",
+          { button: { label: "Write anonymous feedback", url } },
+          "If you would rather not, just ignore this email. The link works for 30 days and can be used once.",
+          emergency(lang),
+        ]);
+  },
+
   bookingCode(lang: Lang, code: string, a: Appt, holdMinutes: number) {
     return lang === "bn"
       ? build(`আপনার Whisper-Me কোড: ${code}`, [

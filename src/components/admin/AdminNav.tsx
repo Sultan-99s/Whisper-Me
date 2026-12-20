@@ -12,6 +12,7 @@ const sections = [
       { href: "/admin/appointments", label: "Appointments" },
       { href: "/admin/slots", label: "Time slots" },
       { href: "/admin/urgent", label: "Urgent requests" },
+      { href: "/admin/feedback", label: "Feedback" },
       { href: "/admin/settings", label: "Settings" },
     ],
   },
@@ -26,9 +27,10 @@ const sections = [
 ];
 const EXACT = new Set(["/admin", "/admin/chat"]);
 
-export default function AdminNav({ urgentCount, chatReportCount }: { urgentCount: number; chatReportCount: number }) {
+export default function AdminNav({ urgentCount, chatReportCount, feedbackCount }: { urgentCount: number; chatReportCount: number; feedbackCount: number }) {
   const pathname = usePathname();
-  const badge = (href: string) => (href === "/admin/urgent" ? urgentCount : href === "/admin/chat/reports" ? chatReportCount : 0);
+  const counts: Record<string, number> = { "/admin/urgent": urgentCount, "/admin/chat/reports": chatReportCount, "/admin/feedback": feedbackCount };
+  const badge = (href: string) => counts[href] ?? 0;
   return (
     <nav className="flex gap-4 overflow-x-auto md:flex-col">
       {sections.map((section) => (

@@ -6,6 +6,7 @@
 import { holdSlot, listOpenSlots, normalizeEmail, resendAppointmentCode, verifyAppointment, type Fail } from "@/lib/booking";
 import { isLang, type Lang } from "@/lib/i18n";
 import { allowEmail, allowIp } from "@/lib/rate-limit";
+import { submitFeedback } from "@/lib/feedback";
 import { createUrgent, reasonSchema, resendUrgentCode, verifyUrgent } from "@/lib/urgent";
 
 const HOUR = 3600;
@@ -57,4 +58,14 @@ export async function verifyUrgentAction(input: { id: unknown; code: unknown }) 
 export async function resendUrgentAction(input: { id: unknown }) {
   if (!(await allowIp("resend", 10, HOUR))) return limited;
   return resendUrgentCode(str(input.id, 40));
+}
+
+export async function submitFeedbackAction(input: { appointmentId: unknown; token: unknown; body: unknown; lang: unknown }) {
+  if (!(await allowIp("feedback", 10, HOUR))) return { ok: false as const, error: "rate_limited" as const };
+  return submitFeedback({
+    appointmentId: str(input.appointmentId, 40),
+    token: str(input.token, 64),
+    body: str(input.body, 2000),
+    lang: lang(input.lang),
+  });
 }

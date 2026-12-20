@@ -52,6 +52,7 @@ model Appointment {
   lang               String            @default("bn")
   confirmationSentAt DateTime?
   reminderSentAt     DateTime?
+  feedbackSentAt     DateTime? // invitation to leave anonymous feedback after the session
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 
@@ -181,4 +182,25 @@ model ChatBlock {
 
   @@index([clientId, until])
   @@index([ipHash, until])
+}
+
+enum FeedbackStatus {
+  PENDING // waiting for the admin; never shown on the site
+  APPROVED
+  REJECTED
+}
+
+// Anonymous notes from people after a session. Nothing links a note to an appointment:
+// sourceHash is a one-way hash that only stops the same session leaving two notes.
+model Feedback {
+  id         String         @id @default(cuid())
+  body       String
+  lang       String         @default("bn")
+  status     FeedbackStatus @default(PENDING)
+  sample     Boolean        @default(false) // placeholder note added at launch
+  sourceHash String?        @unique
+  createdAt  DateTime       @default(now())
+  reviewedAt DateTime?
+
+  @@index([status, createdAt])
 }

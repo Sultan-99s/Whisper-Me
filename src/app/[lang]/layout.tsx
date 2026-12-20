@@ -36,6 +36,9 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
               <Link href={`/${lang}/book`} className="hidden rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-snow/80 transition-colors hover:bg-snow/10 hover:text-snow md:inline">
                 {t.navBook}
               </Link>
+              <Link href={`/${lang}/self-check`} className="hidden rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-snow/80 transition-colors hover:bg-snow/10 hover:text-snow lg:inline">
+                {t.navSelfCheck}
+              </Link>
               <Link href={`/${lang}/chat`} className="hidden rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-indigo-200 transition-colors hover:bg-snow/10 hover:text-snow md:inline">
                 {t.navChat}
               </Link>
@@ -67,6 +70,8 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
             </div>
             <nav className="flex flex-col gap-2.5 sm:items-center">
               <Link href={`/${lang}/book`} className="w-fit font-medium text-snow/85 hover:text-snow">{t.navBook}</Link>
+              <Link href={`/${lang}/self-check`} className="w-fit font-medium text-snow/85 hover:text-snow">{t.navSelfCheck}</Link>
+              <Link href={`/${lang}/calm`} className="w-fit font-medium text-snow/85 hover:text-snow">{t.navCalm}</Link>
               <Link href={`/${lang}/chat`} className="w-fit font-medium text-indigo-200 hover:text-snow">{t.navChat}</Link>
               <Link href={`/${lang}/urgent`} className="w-fit font-medium text-rose-300 hover:text-snow">{t.navUrgent}</Link>
             </nav>
