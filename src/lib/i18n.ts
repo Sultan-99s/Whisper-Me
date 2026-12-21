@@ -35,7 +35,7 @@ export const CONTENT_LABELS: Record<ContentKey, string> = {
 
 export const defaultContent: Record<Lang, Content> = {
   en: {
-    heroTitle: "Talk to experts, privately.",
+    heroTitle: "Talk to experts, privately...",
     heroText:
       "Whisper-Me connects you with trained counselors for free, anonymous sessions. You do not need an account, and we never ask for your name, age or gender. Choose a time, confirm your email, and join the session online.",
     bookingInstructions:
@@ -52,7 +52,7 @@ export const defaultContent: Record<Lang, Content> = {
       "Sessions take place on Microsoft Teams. You can join as a guest with any display name and keep your camera off, so your identity stays private.",
   },
   bn: {
-    heroTitle: "বিশেষজ্ঞদের সাথে কথা বলুন, গোপনে।",
+    heroTitle: "বিশেষজ্ঞদের সাথে কথা বলুন, গোপনে...",
     heroText:
       "Whisper-Me আপনাকে প্রশিক্ষিত কাউন্সেলরদের সাথে বিনামূল্যে ও পরিচয় গোপন রেখে সেশনের সুযোগ দেয়। কোনো অ্যাকাউন্ট লাগবে না, আর আমরা কখনো আপনার নাম, বয়স বা লিঙ্গ জানতে চাই না। একটি সময় বেছে নিন, ইমেইল নিশ্চিত করুন, তারপর অনলাইনে সেশনে যোগ দিন।",
     bookingInstructions:
