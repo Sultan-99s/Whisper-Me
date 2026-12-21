@@ -181,7 +181,7 @@ export async function verifyAppointment(id: string, code: string) {
   if (!alreadyConfirmed) {
     await sendConfirmation(appt).catch((e) => console.error("Failed to send confirmation", e));
     if (settings.notifyAdminOnBooking && env.smtpUser) {
-      await sendMail({ to: env.smtpUser, ...emails.adminNewBooking(appt, `${env.appUrl}/admin`) }).catch((e) =>
+      await sendMail({ to: env.smtpUser, ...emails.adminNewBooking(appt, env.adminUrl) }).catch((e) =>
         console.error("Failed to notify admin", e),
       );
     }

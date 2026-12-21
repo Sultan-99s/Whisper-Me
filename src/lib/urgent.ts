@@ -73,7 +73,7 @@ export async function verifyUrgent(id: string, code: string) {
     );
     // The admin notification deliberately leaves out the reason and the email address.
     if (env.smtpUser) {
-      await sendMail({ to: env.smtpUser, ...emails.adminNewUrgent(`${env.appUrl}/admin/urgent`) }).catch((e) =>
+      await sendMail({ to: env.smtpUser, ...emails.adminNewUrgent(`${env.adminUrl}/urgent`) }).catch((e) =>
         console.error("Failed to notify admin", e),
       );
     }

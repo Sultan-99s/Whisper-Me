@@ -1,4 +1,5 @@
 import "server-only";
+import { adminEnabled } from "./admin-access";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -23,6 +24,10 @@ export const env = {
   },
   get appUrl() {
     return (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  },
+  /** Where the admin panel opens: on the owner's computer, unless it is enabled online. */
+  get adminUrl() {
+    return adminEnabled() ? `${this.appUrl}/admin` : "http://localhost:3000/admin";
   },
   get smtpUser() {
     return process.env.SMTP_USER ?? "";

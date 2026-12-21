@@ -18,7 +18,7 @@ Everything runs on free plans: **Vercel** (website), **Supabase** (database), **
 - To cancel, visitors email the platform. Only the admin can cancel.
 - No names, ages, genders or accounts. No captcha: a hidden bot trap and rate limits protect the forms instead.
 
-**For the admin** (`/admin`)
+**For the admin** (`npm run admin`, on your own computer)
 - Dashboard with today's appointments, urgent requests and simple statistics.
 - Appointments: search by email, filter by status and date, table and calendar views, CSV export.
 - For each appointment: confirm, cancel, reschedule, mark completed or missed, add the Teams link and email it, resend the confirmation, delete.
@@ -64,9 +64,9 @@ Gmail allows about 500 emails a day, which is plenty for this service.
 ### 3. Website: Vercel
 1. Push this project to a new GitHub repository.
 2. At <https://vercel.com>, choose **Add New → Project** and import the repository.
-3. Under **Environment Variables**, add every name from `.env.example` with your real values. Set `APP_URL` to the Vercel address, for example `https://whisper-me.vercel.app`.
+3. Under **Environment Variables**, add every name from `.env.example` with your real values, except `ADMIN_USERNAME` and `ADMIN_PASSWORD`. The admin panel is switched off on the live site: run `npm run admin` on your own computer and open <http://localhost:3000/admin>. It uses the same database. Set `APP_URL` to the Vercel address, for example `https://whisper-me.vercel.app`.
 4. Deploy. Each deploy applies any new database changes automatically.
-5. Open `/admin`, sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD`, then **change the password in Settings**.
+5. On your own computer, run `npm run admin`, sign in at <http://localhost:3000/admin>, then **change the password in Settings**.
 
 ### 4. Reminder timer: cron-job.org
 Vercel's free plan runs scheduled jobs only once a day, but reminders must go out 1 hour before each session.

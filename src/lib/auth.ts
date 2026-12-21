@@ -4,6 +4,7 @@ import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { timingSafeEqual } from "node:crypto";
+import { adminEnabled } from "./admin-access";
 import { prisma } from "./db";
 import { env } from "./env";
 
@@ -30,6 +31,7 @@ function safeEqual(a: string, b: string) {
 }
 
 export async function checkCredentials(username: string, password: string): Promise<boolean> {
+  if (!adminEnabled()) return false;
   const auth = await getAuthRow();
   const userOk = safeEqual(username, env.adminUsername);
   const passOk = auth
@@ -60,6 +62,7 @@ export async function endSession() {
 }
 
 export async function isAdmin(): Promise<boolean> {
+  if (!adminEnabled()) return false; // closes every admin page, action and API route
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return false;
   try {
